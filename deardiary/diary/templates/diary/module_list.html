@@ -1,0 +1,15 @@
+{% extends "diary/base.html" %}
+{% block title %}{{ module_title }}{% endblock %}
+{% block breadcrumb %}{{ module_title }}{% endblock %}
+{% block content %}
+<section class="page-heading page-heading-inline"><div><p class="eyebrow">LIFE, IN LITTLE PIECES</p><h1>{{ module_title }}</h1><p class="subheading">A private place to keep what matters to you.</p></div><a class="button button-primary" href="{% url 'module_create' module=module %}">＋ Add {{ singular }}</a></section>
+{% if module == "reflections" %}<section class="prompt-shelf"><p class="eyebrow">A QUESTION TO SIT WITH</p><span data-reflection-prompt>What is something you learned about yourself this week?</span><button type="button" class="text-link" data-next-prompt>Try another ↻</button></section>{% endif %}
+<section class="surface-card module-card">
+  <form method="get" class="filter-bar module-filter"><label class="search-control"><span>⌕</span><input type="search" name="q" value="{{ query }}" placeholder="Find in {{ module_title|lower }}" aria-label="Search {{ module_title }}"></label><button class="button button-soft" type="submit">Search</button></form>
+  {% if rows %}<div class="responsive-table"><table class="data-table"><thead><tr>{% for column in columns %}<th>{{ column|cut:"_"|capfirst }}</th>{% endfor %}<th class="actions-heading">Actions</th></tr></thead><tbody>
+    {% for row in rows %}<tr>{% for value in row.values %}<td>{{ value|truncatechars:70 }}</td>{% endfor %}<td><div class="table-actions">{% if module == "voice-notes" %}<audio controls preload="none" src="{% url 'protected_media' kind='voice' pk=row.id %}">Audio playback is not supported.</audio>{% endif %}{% if row.sealed %}<span class="gentle-copy">Sealed</span>{% else %}<a class="icon-link" href="{% url 'module_edit' module=module pk=row.id %}" aria-label="Edit {{ module }}">Edit</a>{% endif %}<a class="icon-link danger-link" href="{% url 'module_delete' module=module pk=row.id %}" aria-label="Delete {{ module }}">Delete</a></div></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if page_obj.has_other_pages %}<nav class="pagination-nav">{% if page_obj.has_previous %}<a class="button button-soft" href="?q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}">← Newer</a>{% else %}<span></span>{% endif %}<span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="button button-soft" href="?q={{ query|urlencode }}&page={{ page_obj.next_page_number }}">Older →</a>{% else %}<span></span>{% endif %}</nav>{% endif %}
+  {% else %}<div class="empty-state"><span class="empty-flower">✿</span><h2>{% if query %}Nothing found{% else %}A little space for {{ module_title|lower }}{% endif %}</h2><p>{% if query %}Try a different search.{% else %}Add your first {{ singular }} whenever you're ready.{% endif %}</p>{% if not query %}<a class="button button-primary" href="{% url 'module_create' module=module %}">Add {{ singular }}</a>{% endif %}</div>{% endif %}
+</section>
+{% endblock %}

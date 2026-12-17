@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f3f6f8">
+  <title>SmartData — CRUD Management</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="SmartData home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>smart<span class="brand-light">data</span></span>
+      </a>
+
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav aria-label="Main navigation">
+        <a class="nav-link active" href="#dashboard" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">▦</span> Dashboard
+        </a>
+        <a class="nav-link" href="#records">
+          <span class="nav-icon" aria-hidden="true">▤</span> Records
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <span class="note-icon" aria-hidden="true">✦</span>
+          <p>Keep your team information tidy and up to date.</p>
+        </div>
+        <div class="profile">
+          <span class="avatar" aria-hidden="true">SD</span>
+          <span><strong>Workspace</strong><small>Local database</small></span>
+        </div>
+      </div>
+    </aside>
+
+    <main id="dashboard" class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>Dashboard</strong></div>
+        <div class="topbar-actions">
+          <span class="save-indicator"><span class="status-dot"></span> Saved locally</span>
+          <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch to dark mode" title="Switch theme">
+            <span aria-hidden="true">☾</span>
+          </button>
+          <button id="export-csv" class="button button-outline" type="button">
+            <span aria-hidden="true">↓</span> Export CSV
+          </button>
+        </div>
+      </header>
+
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">YOUR PEOPLE, AT A GLANCE</p>
+          <h1>Records dashboard</h1>
+          <p class="subtitle">Manage your contacts and keep every detail in one place.</p>
+        </div>
+        <div class="heading-date" id="today-date"></div>
+      </section>
+
+      <section class="stats-grid" aria-label="Record statistics">
+        <article class="stat-card">
+          <div class="stat-icon icon-navy" aria-hidden="true">▤</div>
+          <div><p>Total records</p><strong id="stat-total">0</strong><small>In your workspace</small></div>
+          <span class="stat-decoration decoration-navy" aria-hidden="true"></span>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon icon-teal" aria-hidden="true">＋</div>
+          <div><p>Recently added</p><strong id="stat-recent">0</strong><small>Added in the last 7 days</small></div>
+          <span class="stat-decoration decoration-teal" aria-hidden="true"></span>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon icon-blue" aria-hidden="true">↻</div>
+          <div><p>Updated records</p><strong id="stat-updated">0</strong><small>Edits made so far</small></div>
+          <span class="stat-decoration decoration-blue" aria-hidden="true"></span>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon icon-slate" aria-hidden="true">⌫</div>
+          <div><p>Deleted records</p><strong id="stat-deleted">0</strong><small>Records removed</small></div>
+          <span class="stat-decoration decoration-slate" aria-hidden="true"></span>
+        </article>
+      </section>
+
+      <section id="records" class="records-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">DIRECTORY</p>
+            <h2>All records <span id="record-count" class="count-pill">0</span></h2>
+          </div>
+          <div class="data-actions">
+            <button id="import-json-btn" class="button button-outline" type="button">
+              <span aria-hidden="true">↑</span> Import JSON
+            </button>
+            <input id="import-json-input" type="file" accept=".json,application/json" hidden>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <label class="search-box">
+              <span aria-hidden="true">⌕</span>
+              <input id="search-input" type="search" placeholder="Search name, email or ID..." autocomplete="off" aria-label="Search records">
+              <kbd>/</kbd>
+            </label>
+            <div class="toolbar-filters">
+              <label class="select-wrap">
+                <span class="sr-only">Filter by department</span>
+                <select id="department-filter">
+                  <option value="">All departments</option>
+                </select>
+              </label>
+              <label class="select-wrap">
+                <span class="sr-only">Sort records</span>
+                <select id="sort-select">
+                  <option value="newest">Newest first</option>
+                  <option value="name-asc">Name A–Z</option>
+                  <option value="name-desc">Name Z–A</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="id">ID</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Phone</th>
+                  <th scope="col">Department</th>
+                  <th scope="col">Added</th>
+                  <th scope="col" class="actions-heading">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="records-body"></tbody>
+            </table>
+            <div id="empty-state" class="empty-state" hidden>
+              <div class="empty-icon" aria-hidden="true">▤</div>
+              <h3 id="empty-title">No records yet</h3>
+              <p id="empty-description">Add your first person with the form to get started.</p>
+            </div>
+          </div>
+
+          <div class="table-footer">
+            <label class="page-size">
+              Rows per page
+              <select id="page-size">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+              </select>
+            </label>
+            <div class="pagination">
+              <span id="page-info">Showing 0–0 of 0</span>
+              <button id="prev-page" class="pager-button" type="button" aria-label="Previous page" disabled>‹</button>
+              <button id="next-page" class="pager-button" type="button" aria-label="Next page" disabled>›</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">SmartData <span>·</span> Your records stay in this browser.</footer>
+    </main>
+  </div>
+
+  <aside id="record-panel" class="record-panel" aria-labelledby="form-title">
+    <div class="panel-heading">
+      <div class="panel-icon" aria-hidden="true">＋</div>
+      <p class="eyebrow">QUICK ACTION</p>
+      <h2 id="form-title">Add a record</h2>
+      <p class="panel-description">Add someone to your workspace directory.</p>
+    </div>
+    <form id="record-form" novalidate>
+      <label class="field-label" for="record-id">Record ID</label>
+      <input id="record-id" class="text-field readonly-field" type="text" value="Assigned automatically" readonly>
+
+      <label class="field-label" for="record-name">Full name <span>*</span></label>
+      <input id="record-name" class="text-field" type="text" maxlength="80" placeholder="e.g. Jordan Lee" required autocomplete="name">
+
+      <label class="field-label" for="record-email">Email address <span>*</span></label>
+      <input id="record-email" class="text-field" type="email" maxlength="254" placeholder="name@company.com" required autocomplete="email">
+
+      <label class="field-label" for="record-phone">Phone number <span>*</span></label>
+      <input id="record-phone" class="text-field" type="tel" maxlength="24" pattern="[0-9+\(\) .\-]{7,24}" title="Enter 7–24 digits or common phone punctuation." placeholder="+1 (555) 010-2040" required autocomplete="tel">
+
+      <label class="field-label" for="record-department">Department <span>*</span></label>
+      <select id="record-department" class="text-field" required>
+        <option value="">Select a department</option>
+        <option>Engineering</option>
+        <option>Finance</option>
+        <option>Human Resources</option>
+        <option>Marketing</option>
+        <option>Operations</option>
+        <option>Sales</option>
+        <option>Other</option>
+      </select>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <div class="form-buttons">
+        <button class="button button-primary full-width" type="submit"><span aria-hidden="true">＋</span> Add record</button>
+        <button class="button button-quiet full-width" type="reset">Reset form</button>
+      </div>
+      <p class="form-footnote"><span aria-hidden="true">✦</span> Required fields are marked with an asterisk.</p>
+    </form>
+  </aside>
+
+  <dialog id="edit-dialog" class="dialog-card" aria-labelledby="edit-title">
+    <form id="edit-form" novalidate>
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">UPDATE DIRECTORY</p>
+          <h2 id="edit-title">Edit record</h2>
+          <p class="dialog-subtitle">Make changes to this contact’s details.</p>
+        </div>
+        <button class="icon-button dialog-close" type="button" data-close-dialog="edit-dialog" aria-label="Close edit dialog">×</button>
+      </div>
+      <label class="field-label" for="edit-id">Record ID</label>
+      <input id="edit-id" class="text-field readonly-field" type="text" readonly>
+      <label class="field-label" for="edit-name">Full name <span>*</span></label>
+      <input id="edit-name" class="text-field" type="text" maxlength="80" required>
+      <label class="field-label" for="edit-email">Email address <span>*</span></label>
+      <input id="edit-email" class="text-field" type="email" maxlength="254" required>
+      <label class="field-label" for="edit-phone">Phone number <span>*</span></label>
+      <input id="edit-phone" class="text-field" type="tel" maxlength="24" pattern="[0-9+\(\) .\-]{7,24}" title="Enter 7–24 digits or common phone punctuation." required>
+      <label class="field-label" for="edit-department">Department <span>*</span></label>
+      <select id="edit-department" class="text-field" required></select>
+      <p id="edit-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="button button-outline" type="button" data-close-dialog="edit-dialog">Cancel</button>
+        <button class="button button-primary" type="submit">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" class="dialog-card confirm-dialog" aria-labelledby="delete-title">
+    <div class="confirm-symbol" aria-hidden="true">!</div>
+    <h2 id="delete-title">Delete this record?</h2>
+    <p id="delete-message">This record will be removed from your directory.</p>
+    <div class="dialog-actions">
+      <button class="button button-outline" type="button" data-close-dialog="delete-dialog">Cancel</button>
+      <button id="confirm-delete" class="button button-danger" type="button">Delete record</button>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

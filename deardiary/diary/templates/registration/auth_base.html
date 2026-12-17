@@ -1,0 +1,23 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Welcome{% endblock %} · DearDiary</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <a class="brand auth-brand" href="{% url 'login' %}"><span class="brand-mark">d</span><span><strong>dear</strong>diary<small>Your life, your stories</small></span></a>
+    <section class="auth-card">
+      <p class="eyebrow">A PRIVATE PLACE TO PAUSE</p>
+      <h1>{% block heading %}Welcome back{% endblock %}</h1>
+      <p class="auth-subtitle">{% block subtitle %}Your stories are waiting right where you left them.{% endblock %}</p>
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% block auth_content %}{% endblock %}
+    </section>
+    <p class="auth-privacy">Your diary is private and belongs to you.</p>
+  </main>
+</body>
+</html>

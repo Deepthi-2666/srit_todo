@@ -1,0 +1,12 @@
+{% extends "diary/base.html" %}
+{% block title %}Delete {{ object_label }}{% endblock %}
+{% block breadcrumb %}Delete confirmation{% endblock %}
+{% block content %}
+<section class="delete-page surface-card">
+  <span class="delete-flower" aria-hidden="true">✿</span>
+  <p class="eyebrow">A MOMENT TO DOUBLE-CHECK</p>
+  <h1>Delete this {{ object_label }}?</h1>
+  <p class="subheading">“{{ object }}” will be permanently removed from your private diary.</p>
+  <form method="post" data-confirm-form data-confirm-message="This item will be permanently removed. Continue?">{% csrf_token %}<div class="form-actions"><a class="button button-soft" href="{% if cancel_kwargs %}{% url cancel_url module=cancel_kwargs.module %}{% else %}{% url cancel_url %}{% endif %}">Keep it</a><button class="button button-danger" type="submit">Yes, delete it</button></div></form>
+</section>
+{% endblock %}

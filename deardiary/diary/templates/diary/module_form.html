@@ -1,0 +1,21 @@
+{% extends "diary/base.html" %}
+{% block title %}{% if is_new %}Add {{ singular }}{% else %}Edit {{ singular }}{% endif %}{% endblock %}
+{% block breadcrumb %}{{ module_title }}{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">MAKE ROOM FOR WHAT MATTERS</p><h1>{% if is_new %}Add {{ singular }}{% else %}Edit {{ singular }}{% endif %}</h1><p class="subheading">{{ module_title }} are private to your account.</p></div></section>
+<section class="surface-card form-card narrow-card">
+  {% if module == "gratitude" %}<div class="prompt-shelf compact-prompt">Three small things I appreciate today…<span>They don't have to be big.</span></div>{% endif %}
+  {% if module == "future-letters" and not is_new and item.is_sealed %}<div class="sealed-notice">This letter remains sealed until {{ item.unlock_at|date:"F j, Y · g:i A" }}. Its contents are not shown in the list.</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="stack-form module-form" data-module="{{ module }}">{% csrf_token %}{{ form.non_field_errors }}
+    {% for field in form %}
+      {% if field.field.widget.input_type == "checkbox" %}<div class="checkbox-field">{{ field }}<label for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+      {% else %}<div class="form-field"><label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>{% endif %}
+    {% endfor %}
+    {% if module == "voice-notes" %}
+      <div class="voice-recorder" data-voice-recorder><div><strong>Record a voice note</strong><small>Allow microphone access, then record. Your audio stays in your private storage.</small></div><div class="voice-controls"><button type="button" class="button button-soft" data-record-start>● Record</button><button type="button" class="button button-soft" data-record-stop disabled>■ Stop</button><span data-record-status aria-live="polite"></span></div><audio data-record-preview controls hidden></audio></div>
+    {% endif %}
+    {% if module == "reflections" %}<div class="prompt-suggestions"><span>Try a prompt:</span><button type="button" data-prompt-fill="What felt meaningful today?">What felt meaningful today?</button><button type="button" data-prompt-fill="What would I like to let go of?">What can I let go of?</button><button type="button" data-prompt-fill="What am I grateful for this week?">What am I grateful for?</button></div>{% endif %}
+    <div class="form-actions"><a class="button button-soft" href="{% url 'module_list' module=module %}">Cancel</a><button class="button button-primary" type="submit">Save {{ singular }}</button></div>
+  </form>
+</section>
+{% endblock %}

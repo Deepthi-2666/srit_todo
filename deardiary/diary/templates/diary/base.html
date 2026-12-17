@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="theme-color" content="#f8f6f0">
+  <title>{% block title %}DearDiary{% endblock %} · DearDiary</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script src="{% static 'js/script.js' %}" defer></script>
+</head>
+<body data-theme="{{ diary_profile.theme|default:'light' }}">
+  <div class="app-layout">
+    <aside class="sidebar" id="app-sidebar">
+      <a class="brand" href="{% url 'dashboard' %}">
+        <span class="brand-mark" aria-hidden="true">d</span>
+        <span><strong>dear</strong>diary<small>Your life, your stories</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <span class="nav-caption">YOUR SPACE</span>
+        <a class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><span>⌂</span> Overview</a>
+        <a class="nav-item {% if 'diary' in request.resolver_match.url_name or 'entry' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'diary_list' %}"><span>▤</span> My diary</a>
+        <a class="nav-item {% if request.resolver_match.url_name == 'private_space' %}active{% endif %}" href="{% url 'private_space' %}"><span>⌑</span> Private corner</a>
+        <a class="nav-item {% if 'memory' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'memory_list' %}"><span>▧</span> Memory vault</a>
+        <a class="nav-item {% if 'calendar' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'calendar' %}"><span>▦</span> Calendar</a>
+        <a class="nav-item {% if 'mood' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'mood_tracker' %}"><span>☼</span> Mood journal</a>
+        <a class="nav-item {% if request.resolver_match.url_name == 'timeline' %}active{% endif %}" href="{% url 'timeline' %}"><span>↟</span> Life timeline</a>
+        <a class="nav-item {% if request.resolver_match.url_name == 'recap' %}active{% endif %}" href="{% url 'recap' %}"><span>✧</span> Memory rewind</a>
+
+        <span class="nav-caption nav-caption-spaced">LIFE NOTES</span>
+        <a class="nav-item" href="{% url 'module_list' module='gratitude' %}"><span>♡</span> Gratitude</a>
+        <a class="nav-item" href="{% url 'module_list' module='reflections' %}"><span>☼</span> Reflections</a>
+        <a class="nav-item" href="{% url 'module_list' module='dreams' %}"><span>☾</span> Dream journal</a>
+        <a class="nav-item" href="{% url 'module_list' module='bucket-list' %}"><span>◈</span> Bucket list</a>
+        <a class="nav-item" href="{% url 'module_list' module='goals' %}"><span>◎</span> Goals & habits</a>
+        <a class="nav-item" href="{% url 'module_list' module='important-dates' %}"><span>♡</span> Important dates</a>
+        <a class="nav-item" href="{% url 'module_list' module='quick-notes' %}"><span>✎</span> Quick notes</a>
+        <a class="nav-item" href="{% url 'module_list' module='future-letters' %}"><span>✉</span> Future letters</a>
+        <a class="nav-item" href="{% url 'module_list' module='voice-notes' %}"><span>♫</span> Voice journal</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <a class="nav-item {% if request.resolver_match.url_name == 'settings' %}active{% endif %}" href="{% url 'settings' %}"><span>⚙</span> Settings</a>
+        <div class="profile-mini">
+          {% if diary_profile and diary_profile.avatar %}
+            <img class="profile-avatar" src="{% url 'protected_avatar' %}" alt="">
+          {% else %}
+            <span class="profile-avatar profile-initials" aria-hidden="true">{{ diary_profile.greeting_name|default:user.username|slice:":1"|upper }}</span>
+          {% endif %}
+          <span class="profile-label"><strong>{{ diary_profile.greeting_name|default:user.username }}</strong><small>Personal diary</small></span>
+          <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button type="submit" class="logout-button" aria-label="Sign out" title="Sign out">↗</button></form>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-topbar">
+      <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">d</span><span><strong>dear</strong>diary</span></a>
+      <button class="icon-button" type="button" data-sidebar-toggle aria-label="Open navigation">☰</button>
+    </div>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Your space</span><span aria-hidden="true">/</span><strong>{% block breadcrumb %}Overview{% endblock %}</strong></div>
+        <div class="topbar-right">
+          <form class="global-search" action="{% url 'global_search' %}" method="get" role="search"><label class="sr-only" for="global-search-input">Search your diary and memories</label><span aria-hidden="true">⌕</span><input id="global-search-input" type="search" name="q" placeholder="Search your life..." value="{% if request.resolver_match.url_name == 'global_search' %}{{ request.GET.q }}{% endif %}"></form>
+          <span class="privacy-indicator"><span class="privacy-dot"></span> Just for you</span>
+          <button type="button" class="icon-button theme-toggle" data-theme-toggle data-theme-url="{% url 'toggle_theme' %}" aria-label="Switch theme" title="Switch theme">{% if diary_profile.theme == "dark" %}☼{% else %}☾{% endif %}</button>
+        </div>
+      </header>
+      {% if messages %}
+        <div class="messages" role="status">
+          {% for message in messages %}<div class="message message-{{ message.tags|default:'info' }}">{{ message }}<button type="button" class="message-close" aria-label="Dismiss">×</button></div>{% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+      <footer class="app-footer"><span>DearDiary</span><span>·</span><span>Your story belongs to you.</span></footer>
+    </main>
+  </div>
+
+  <dialog class="confirm-dialog" data-confirm-dialog aria-labelledby="confirm-title">
+    <div class="dialog-flower" aria-hidden="true">✦</div>
+    <h2 id="confirm-title">Are you sure?</h2>
+    <p data-confirm-message>This action cannot be undone.</p>
+    <div class="dialog-actions">
+      <button type="button" class="button button-soft" data-confirm-cancel>Keep it</button>
+      <button type="button" class="button button-danger" data-confirm-accept>Continue</button>
+    </div>
+  </dialog>
+  <div class="toast-region" data-toast-region aria-live="polite" aria-atomic="true"></div>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

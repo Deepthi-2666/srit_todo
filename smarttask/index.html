@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f6fb">
+    <title>TaskBloom — Small steps. Beautiful progress.</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="#" aria-label="TaskBloom dashboard">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><path d="M16 27V14m0 7c-5 0-8-3-8-8 5 0 8 3 8 8Zm0-5c0-5 3-8 8-8 0 5-3 8-8 8Z"></path></svg>
+                </span>
+                <span>Task<span>Bloom</span></span>
+            </a>
+            <p class="nav-caption">WORKSPACE</p>
+            <nav class="primary-nav" aria-label="Main navigation">
+                <button class="nav-link active" type="button" data-view="dashboard"><span class="nav-icon">⌂</span> Dashboard</button>
+                <button class="nav-link" type="button" data-view="all"><span class="nav-icon">☷</span> My tasks <span class="nav-count" id="nav-all-count">0</span></button>
+                <button class="nav-link" type="button" data-view="today"><span class="nav-icon">◷</span> Today <span class="nav-count" id="nav-today-count">0</span></button>
+                <button class="nav-link" type="button" data-view="upcoming"><span class="nav-icon">▦</span> Upcoming</button>
+                <button class="nav-link" type="button" data-view="completed"><span class="nav-icon">✓</span> Completed</button>
+                <button class="nav-link" type="button" data-view="focus"><span class="nav-icon">◉</span> Focus mode</button>
+            </nav>
+
+            <div class="sidebar-section-heading">
+                <p class="nav-caption">CATEGORIES</p>
+                <span class="category-hint">5</span>
+            </div>
+            <nav class="category-nav" id="category-nav" aria-label="Task categories"></nav>
+
+            <div class="sidebar-spacer"></div>
+            <div class="sidebar-bottom">
+                <button class="nav-link" type="button" id="export-button"><span class="nav-icon">⇧</span> Export backup</button>
+                <button class="nav-link" type="button" id="import-button"><span class="nav-icon">⇩</span> Import backup</button>
+                <input id="import-file" type="file" accept="application/json,.json" hidden>
+                <button class="nav-link" type="button" id="clear-completed-button"><span class="nav-icon">⌫</span> Clear completed</button>
+                <button class="nav-link" type="button" id="settings-button"><span class="nav-icon">⚙</span> Preferences</button>
+                <div class="sidebar-profile">
+                    <div class="avatar" id="profile-avatar" aria-hidden="true">A</div>
+                    <div class="profile-copy"><strong id="profile-name">Alex Morgan</strong><span>Personal workspace</span></div>
+                    <button class="icon-button theme-toggle" type="button" aria-label="Switch to dark theme" title="Toggle theme"><span class="theme-icon">☾</span></button>
+                </div>
+            </div>
+        </aside>
+
+        <div class="sidebar-scrim" id="sidebar-scrim"></div>
+
+        <main class="main-content">
+            <header class="topbar">
+                <button class="icon-button mobile-menu" type="button" id="mobile-menu" aria-label="Open navigation">☰</button>
+                <div class="breadcrumb"><span>Workspace</span><span class="breadcrumb-separator">/</span><strong id="current-view-label">Dashboard</strong></div>
+                <div class="topbar-actions">
+                    <span class="live-clock"><span class="live-dot"></span><time id="live-clock">--:--:--</time></span>
+                    <button class="icon-button settings-top-button" type="button" id="settings-top-button" aria-label="Preferences" title="Preferences">⚙</button>
+                    <button class="icon-button top-theme-toggle" type="button" aria-label="Switch to dark theme" title="Toggle theme"><span class="theme-icon">☾</span></button>
+                </div>
+            </header>
+
+            <section class="welcome-row">
+                <div>
+                    <p class="eyebrow" id="today-date">YOUR DAY, AT A GLANCE</p>
+                    <h1 id="welcome-heading">Good morning, Alex <span class="greeting-icon" aria-hidden="true">☀</span></h1>
+                    <p class="welcome-subtitle">Small steps. Beautiful progress.</p>
+                </div>
+                <button class="button button-primary add-task-button" type="button" id="open-create-modal"><span aria-hidden="true">＋</span> New task</button>
+            </section>
+
+            <section class="stats-grid" aria-label="Task statistics">
+                <article class="stat-card stat-total"><div class="stat-top"><span class="stat-label">Total tasks</span><span class="stat-icon">☷</span></div><strong class="stat-number" id="total-count">0</strong><span class="stat-note">Across your workspace</span></article>
+                <article class="stat-card stat-completed"><div class="stat-top"><span class="stat-label">Completed</span><span class="stat-icon">✓</span></div><strong class="stat-number" id="completed-count">0</strong><span class="stat-note">Beautiful progress</span></article>
+                <article class="stat-card stat-pending"><div class="stat-top"><span class="stat-label">Pending</span><span class="stat-icon">◷</span></div><strong class="stat-number" id="pending-count">0</strong><span class="stat-note">Ready when you are</span></article>
+                <article class="stat-card stat-overdue"><div class="stat-top"><span class="stat-label">Overdue</span><span class="stat-icon">!</span></div><strong class="stat-number" id="overdue-count">0</strong><span class="stat-note">A gentle nudge to review</span></article>
+            </section>
+
+            <section class="progress-panel" aria-label="Overall task progress">
+                <div class="progress-copy"><span class="progress-kicker">YOUR PROGRESS</span><strong id="progress-label">A fresh start</strong><span id="progress-fraction">0 of 0 tasks completed</span></div>
+                <div class="progress-track" id="progress-track" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="progress-fill" id="progress-fill"></span></div>
+                <strong class="progress-percent" id="progress-percent">0%</strong>
+            </section>
+
+            <div class="dashboard-grid">
+                <section class="task-workspace" aria-labelledby="task-list-heading">
+                    <div class="list-heading-row">
+                        <div><p class="eyebrow">MAKE ROOM FOR WHAT MATTERS</p><h2 id="task-list-heading">Your tasks</h2></div>
+                        <button class="button button-primary compact-add" type="button" id="open-create-modal-small">＋ Add task</button>
+                    </div>
+                    <div class="task-toolbar">
+                        <label class="search-box"><span aria-hidden="true">⌕</span><span class="visually-hidden">Search tasks</span><input type="search" id="search-input" placeholder="Search your tasks..." autocomplete="off"><kbd>/</kbd></label>
+                        <label class="select-control"><span class="visually-hidden">Sort tasks</span><select id="sort-select"><option value="priority">Smart priority</option><option value="due">Due date</option><option value="created">Recently added</option></select></label>
+                    </div>
+                    <div class="filter-row" role="group" aria-label="Filter tasks">
+                        <button class="filter-chip active" type="button" data-filter="all">All <span id="filter-all-count">0</span></button>
+                        <button class="filter-chip" type="button" data-filter="pending">Pending</button>
+                        <button class="filter-chip" type="button" data-filter="completed">Completed</button>
+                        <button class="filter-chip" type="button" data-filter="overdue">Overdue</button>
+                    </div>
+                    <div class="active-filter-note" id="active-filter-note" hidden></div>
+                    <div class="task-list" id="task-list" aria-live="polite"></div>
+                </section>
+
+                <aside class="insights-column" aria-label="Progress and planning">
+                    <section class="insight-card plant-card">
+                        <div class="card-heading"><div><p class="eyebrow">YOUR LITTLE COMPANION</p><h2>Progress garden</h2></div><span class="plant-sparkle" aria-hidden="true">✦</span></div>
+                        <div class="plant-stage" id="plant-stage" aria-live="polite"><span class="plant-art" id="plant-art" aria-hidden="true">·</span><span class="plant-ground"></span></div>
+                        <div class="plant-caption"><strong id="plant-name">A little seed</strong><span id="plant-progress">Your first step is waiting</span></div>
+                    </section>
+
+                    <section class="insight-card today-card">
+                        <div class="card-heading"><div><p class="eyebrow">DAILY INTENTION</p><h2>Today’s progress</h2></div><span class="round-icon">◌</span></div>
+                        <div class="today-progress-line"><strong id="today-completed-count">0</strong><span id="daily-goal-copy">of 5 tasks toward your daily goal</span></div>
+                        <div class="mini-progress-track"><span id="today-progress-fill"></span></div>
+                        <p class="muted small" id="today-progress-note">A little progress is still progress.</p>
+                    </section>
+
+                    <section class="insight-card focus-card" id="focus-panel">
+                        <div class="card-heading"><div><p class="eyebrow">ONE THING AT A TIME</p><h2>Focus session</h2></div><span class="round-icon">◉</span></div>
+                        <label class="focus-select-label" for="focus-task-select">Choose a task</label>
+                        <select id="focus-task-select" class="focus-select"><option value="">Select a pending task</option></select>
+                        <div class="timer-display" id="timer-display" role="timer" aria-live="off">25:00</div>
+                        <p class="timer-mode" id="timer-mode">Focus · 25 minutes</p>
+                        <div class="timer-actions">
+                            <button class="button button-primary timer-start" type="button" id="timer-start">Start focus</button>
+                            <button class="button button-outline" type="button" id="timer-break">Take a break</button>
+                            <button class="icon-button timer-reset" type="button" id="timer-reset" aria-label="Reset timer" title="Reset timer">↺</button>
+                        </div>
+                    </section>
+
+                    <section class="insight-card calendar-card">
+                        <div class="card-heading calendar-heading"><div><p class="eyebrow">LOOK AHEAD</p><h2>Deadline calendar</h2></div><div class="calendar-controls"><button class="icon-button tiny" type="button" id="calendar-prev" aria-label="Previous month">‹</button><button class="icon-button tiny" type="button" id="calendar-next" aria-label="Next month">›</button></div></div>
+                        <div class="calendar-month" id="calendar-month"></div>
+                        <div class="calendar-weekdays" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+                        <div class="calendar-grid" id="calendar-grid" aria-label="Calendar deadlines"></div>
+                        <div class="calendar-legend"><span class="legend-dot"></span> Task deadline <button type="button" class="clear-date-filter" id="clear-date-filter" hidden>Clear date</button></div>
+                    </section>
+
+                    <section class="insight-card upcoming-card">
+                        <div class="card-heading"><div><p class="eyebrow">ON THE HORIZON</p><h2>Upcoming deadlines</h2></div><span class="round-icon soft-sand">↗</span></div>
+                        <div class="upcoming-list" id="upcoming-list"></div>
+                    </section>
+
+                    <section class="insight-card weekly-card">
+                        <div class="card-heading"><div><p class="eyebrow">A MOMENT TO REFLECT</p><h2>This week</h2></div><span class="round-icon">↗</span></div>
+                        <div class="weekly-stat"><strong id="weekly-completed">0</strong><span>tasks completed this week</span></div>
+                        <div class="mini-progress-track"><span id="weekly-progress-fill"></span></div>
+                        <div class="week-days" id="week-days" aria-label="Daily completions this week"></div>
+                    </section>
+
+                    <section class="insight-card achievements-card">
+                        <div class="card-heading"><div><p class="eyebrow">MILESTONES</p><h2>Your achievements</h2></div><span class="round-icon soft-sand">✧</span></div>
+                        <div class="achievement-list" id="achievement-list"></div>
+                    </section>
+
+                    <section class="quote-card"><span class="quote-mark" aria-hidden="true">“</span><p id="daily-quote">Small steps. Beautiful progress.</p><span class="quote-author" id="quote-author">A thought for today</span></section>
+                </aside>
+            </div>
+            <footer class="app-footer">TaskBloom <span>·</span> Small steps. Beautiful progress.</footer>
+        </main>
+    </div>
+
+    <dialog class="task-dialog" id="task-dialog" aria-labelledby="dialog-title">
+        <form id="task-form" class="dialog-form">
+            <div class="dialog-header"><div><p class="eyebrow">A FRESH LEAF</p><h2 id="dialog-title">Create a task</h2></div><button class="icon-button close-dialog" type="button" id="close-dialog" aria-label="Close dialog">×</button></div>
+            <label class="form-field"><span>Task title <b aria-hidden="true">*</b></span><input id="task-title" name="title" maxlength="120" required placeholder="What would you like to get done?"></label>
+            <label class="form-field"><span>Description</span><textarea id="task-description" name="description" rows="3" maxlength="500" placeholder="A little more context..."></textarea></label>
+            <div class="form-two-columns">
+                <label class="form-field"><span>Priority</span><select id="task-priority" name="priority"><option value="urgent">Urgent</option><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></label>
+                <label class="form-field"><span>Category</span><select id="task-category" name="category"><option>Personal</option><option>Study</option><option>Work</option><option>Goals</option><option>Shopping</option></select></label>
+            </div>
+            <div class="form-two-columns">
+                <label class="form-field"><span>Due date</span><input id="task-due-date" name="dueDate" type="date"></label>
+                <label class="form-field"><span>Due time</span><input id="task-due-time" name="dueTime" type="time"></label>
+            </div>
+            <label class="form-field"><span>Tags <small>Optional, comma-separated</small></span><input id="task-tags" name="tags" maxlength="120" placeholder="e.g. planning, important"></label>
+            <div class="dialog-actions"><button class="button button-outline" type="button" id="cancel-dialog">Cancel</button><button class="button button-primary" type="submit" id="save-task-button">Create task</button></div>
+        </form>
+    </dialog>
+
+    <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+        <form id="settings-form" class="dialog-form">
+            <div class="dialog-header"><div><p class="eyebrow">MAKE IT YOURS</p><h2 id="settings-title">Your preferences</h2></div><button class="icon-button close-dialog" type="button" id="close-settings" aria-label="Close preferences">×</button></div>
+            <label class="form-field"><span>Display name</span><input id="setting-name" maxlength="40" required></label>
+            <label class="form-field"><span>Avatar (emoji or initials)</span><input id="setting-avatar" maxlength="4" placeholder="🌿"></label>
+            <label class="form-field"><span>Daily task goal</span><input id="setting-goal" type="number" min="1" max="50" required></label>
+            <label class="form-field"><span>Appearance</span><select id="setting-theme"><option value="light">Warm light</option><option value="dark">Forest dark</option></select></label>
+            <div class="dialog-actions"><button class="button button-outline" type="button" id="cancel-settings">Cancel</button><button class="button button-primary" type="submit">Save preferences</button></div>
+        </form>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+</body>
+</html>

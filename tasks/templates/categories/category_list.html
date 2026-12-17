@@ -1,0 +1,77 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Task categories</title>
+    <link rel="stylesheet" href="{% static 'tasks/task_list.css' %}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">ORGANIZE YOUR WORK</p>
+                <h1>Task <span>Categories</span></h1>
+                <p class="subtitle">Group related tasks and find them more easily.</p>
+            </div>
+            <a class="button button-secondary" href="{% url 'task_list' %}">← Back to tasks</a>
+        </header>
+
+        {% if messages %}
+            <div class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <p class="message message-{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="panel" aria-labelledby="create-category-heading">
+            <div class="section-heading">
+                <div class="heading-icon" aria-hidden="true">+</div>
+                <div>
+                    <h2 id="create-category-heading">Create a category</h2>
+                    <p>Choose a short name, such as Work, Home, or Study.</p>
+                </div>
+            </div>
+            <form method="post" class="category-create-form">
+                {% csrf_token %}
+                <label class="field" for="category-name">
+                    <span>Category name</span>
+                    <input id="category-name" name="name" maxlength="100" required>
+                </label>
+                <button class="button button-primary" type="submit">Add category</button>
+            </form>
+        </section>
+
+        <section class="tasks-section" aria-labelledby="categories-heading">
+            <div class="tasks-heading">
+                <p class="eyebrow">YOUR GROUPS</p>
+                <h2 id="categories-heading">All categories</h2>
+            </div>
+            {% if categories %}
+                <ul class="category-list">
+                    {% for category in categories %}
+                        <li>
+                            <a class="category-card" href="{% url 'categories:detail' category.pk %}">
+                                <span class="category-card-icon" aria-hidden="true">◇</span>
+                                <span class="category-card-copy">
+                                    <strong>{{ category.name }}</strong>
+                                    <small>{{ category.total_tasks }} task{{ category.total_tasks|pluralize }}</small>
+                                </span>
+                                <span class="category-card-arrow" aria-hidden="true">→</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon" aria-hidden="true">◇</div>
+                    <h3>No categories yet</h3>
+                    <p>Create a category above to start organizing your tasks.</p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

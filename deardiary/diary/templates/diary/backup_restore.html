@@ -1,0 +1,7 @@
+{% extends "diary/base.html" %}
+{% block title %}Restore backup{% endblock %}
+{% block breadcrumb %}Restore backup{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">BRING YOUR PAGES BACK</p><h1>Restore a backup</h1><p class="subheading">Records are added to your account. Your original backup file remains unchanged.</p></div></section>
+<section class="surface-card form-card narrow-card"><div class="sealed-notice">Restore only a DearDiary JSON backup you trust. Photos and audio files are not included in JSON backups.</div><form method="post" enctype="multipart/form-data" class="stack-form">{% csrf_token %}<label class="field-label" for="{{ form.backup_file.id_for_label }}">Backup JSON file</label>{{ form.backup_file }}{% for error in form.backup_file.errors %}<p class="field-error">{{ error }}</p>{% endfor %}<div class="form-actions"><a class="button button-soft" href="{% url 'settings' %}">Cancel</a><button class="button button-primary" type="submit">Restore data</button></div></form></section>
+{% endblock %}

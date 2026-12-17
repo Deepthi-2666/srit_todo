@@ -1,0 +1,16 @@
+{% extends "registration/auth_base.html" %}
+{% block title %}Create account{% endblock %}
+{% block heading %}Begin your story{% endblock %}
+{% block subtitle %}A gentle little place that’s only yours.{% endblock %}
+{% block auth_content %}
+  <form method="post" class="stack-form">{% csrf_token %}
+    {% for field in form %}
+      <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<small class="field-help">{{ field.help_text|safe }}</small>{% endif %}
+      {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    {% endfor %}
+    <button class="button button-primary button-large" type="submit">Create my diary <span>→</span></button>
+  </form>
+  <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+{% endblock %}

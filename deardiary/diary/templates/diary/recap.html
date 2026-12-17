@@ -1,0 +1,9 @@
+{% extends "diary/base.html" %}
+{% block title %}Memory rewind{% endblock %}
+{% block breadcrumb %}Memory rewind{% endblock %}
+{% block content %}
+<section class="page-heading page-heading-inline"><div><p class="eyebrow">A {{ period|upper }} IN YOUR OWN WORDS</p><h1>Your {{ period_title }} rewind</h1><p class="subheading">A small collection of the pages and feelings you saved.</p></div><div class="recap-period"><a class="button {% if period == 'month' %}button-primary{% else %}button-soft{% endif %}" href="?period=month">This month</a><a class="button {% if period == 'year' %}button-primary{% else %}button-soft{% endif %}" href="?period=year">This year</a></div></section>
+<section class="recap-hero"><div><span class="eyebrow">IN THIS {{ period|upper }}, YOU KEPT</span><h2>{{ entry_count }} <em>stories</em></h2><p>Every page is proof you were here, noticing.</p></div><span class="recap-flower" aria-hidden="true">✿</span></section>
+<div class="recap-stats"><article class="surface-card"><span>Words written</span><strong>{{ word_count }}</strong></article><article class="surface-card"><span>Memories saved</span><strong>{{ memory_count }}</strong></article><article class="surface-card"><span>Mood check-ins</span><strong>{{ mood_totals|length }}</strong></article></div>
+<section class="surface-card recap-moods"><p class="eyebrow">FEELINGS THAT VISITED</p><h2>Your mood landscape</h2>{% if mood_totals %}<div class="recap-mood-list">{% for mood in mood_totals %}<span class="mood-pill mood-{{ mood.feeling }}">{{ mood.feeling|title }} <strong>{{ mood.total }}</strong></span>{% endfor %}</div>{% else %}<p class="gentle-copy">Your mood history will appear here when you begin checking in.</p>{% endif %}<a class="text-link" href="{% url 'mood_tracker' %}">Visit your mood journal →</a></section>
+{% endblock %}

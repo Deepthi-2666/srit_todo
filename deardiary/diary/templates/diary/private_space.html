@@ -1,0 +1,8 @@
+{% extends "diary/base.html" %}
+{% block title %}Private corner{% endblock %}
+{% block breadcrumb %}Private corner{% endblock %}
+{% block content %}
+<section class="page-heading page-heading-inline"><div><p class="eyebrow">A LITTLE MORE PRIVATE</p><h1>Your private corner</h1><p class="subheading">Pages marked private, visible only to you{% if pin_enabled %} · unlocked for ten minutes{% endif %}.</p></div><a class="button button-primary" href="{% url 'entry_new' %}">＋ Write privately</a></section>
+{% if entries %}<section class="surface-card private-entry-list">{% for entry in entries %}<a class="private-entry-row" href="{% url 'entry_detail' entry.pk %}"><span>🔒</span><span><strong>{{ entry.title }}</strong><small>{{ entry.entry_date|date:"F j, Y" }} · {{ entry.get_category_display }}</small></span><span>↗</span></a>{% endfor %}</section>{% else %}<div class="surface-card empty-state"><span class="empty-flower">✿</span><h2>Your private corner is quiet</h2><p>Entries you mark private will be kept here.</p><a class="button button-primary" href="{% url 'entry_new' %}">Write a private page</a></div>{% endif %}
+<p class="private-lock-note">Your account is the first layer of privacy. {% if pin_enabled %}Your additional PIN lock expires after ten minutes.{% else %}<a href="{% url 'settings' %}">Set an optional PIN in settings.</a>{% endif %}</p>
+{% endblock %}

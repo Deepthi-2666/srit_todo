@@ -1,0 +1,7 @@
+{% extends "diary/base.html" %}
+{% block title %}Life timeline{% endblock %}
+{% block breadcrumb %}Life timeline{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">THE THREAD OF YOUR STORY</p><h1>Life timeline</h1><p class="subheading">A gentle look back at the pages, memories and milestones you’ve saved.</p></div></section>
+<section class="surface-card timeline-card">{% if items %}<div class="life-timeline">{% for item in items %}<article class="timeline-item"><time>{{ item.date|date:"F j, Y" }}</time><span class="timeline-dot"></span><div class="timeline-copy"><small>{{ item.kind }}</small><h2>{% if item.url == "entry_detail" %}<a href="{% url 'entry_detail' item.pk %}">{{ item.title }}</a>{% elif item.url == "module_list" %}<a href="{% url 'module_list' module='important-dates' %}">{{ item.title }}</a>{% else %}<a href="{% url 'memory_list' %}">{{ item.title }}</a>{% endif %}</h2></div></article>{% endfor %}</div>{% else %}<div class="empty-state"><span class="empty-flower">✿</span><h2>Your timeline will grow with you</h2><p>Saved entries, photos and important dates will appear here.</p></div>{% endif %}</section>
+{% endblock %}

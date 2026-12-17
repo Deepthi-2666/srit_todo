@@ -1,0 +1,57 @@
+{% extends "diary/base.html" %}
+{% block title %}{% if entry %}Edit entry{% else %}New entry{% endif %}{% endblock %}
+{% block breadcrumb %}Writing space{% endblock %}
+{% block content %}
+<section class="editor-page" data-entry-editor data-is-new="{% if is_new %}true{% else %}false{% endif %}" data-autosave-url="{% url 'save_draft' %}">
+  <div class="editor-topline">
+    <a class="back-link" href="{% if entry %}{% url 'entry_detail' entry.pk %}{% else %}{% url 'diary_list' %}{% endif %}">← Back to your pages</a>
+    <span class="autosave-status" data-autosave-status>{% if is_new %}Drafts save privately as you write{% else %}Changes save when you choose Save entry{% endif %}</span>
+    <button type="button" class="button button-soft" data-fullscreen>⛶ Focus mode</button>
+  </div>
+  <form method="post" enctype="multipart/form-data" id="entry-editor-form" class="paper-editor">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="paper-header"><span class="paper-date">{{ form.entry_date }}</span><span class="paper-divider">·</span><span class="paper-label">A page from your life</span></div>
+    <div class="editor-title-wrap"><label class="sr-only" for="{{ form.title.id_for_label }}">Entry title</label>{{ form.title }}{% for error in form.title.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+    <div class="editor-toolbar" role="toolbar" aria-label="Text formatting">
+      <button type="button" data-command="bold" aria-label="Bold"><strong>B</strong></button>
+      <button type="button" data-command="italic" aria-label="Italic"><em>I</em></button>
+      <button type="button" data-command="underline" aria-label="Underline"><u>U</u></button>
+      <span class="toolbar-separator"></span>
+      <button type="button" data-command="formatBlock" data-value="h2" aria-label="Heading">H</button>
+      <button type="button" data-command="insertUnorderedList" aria-label="Bulleted list">• List</button>
+      <button type="button" data-command="insertOrderedList" aria-label="Numbered list">1. List</button>
+      <span class="toolbar-separator"></span>
+      <button type="button" data-command="justifyLeft" aria-label="Align left">⇤</button>
+      <button type="button" data-command="justifyCenter" aria-label="Center">↔</button>
+      <select data-font-family aria-label="Writing font"><option value="Georgia">Serif</option><option value="Arial">Sans serif</option><option value="monospace">Monospace</option></select>
+      <select data-font-size aria-label="Text size"><option value="3">Normal</option><option value="2">Small</option><option value="4">Large</option><option value="5">Extra large</option></select>
+      <span class="toolbar-spacer"></span>
+      <button type="button" data-command="undo" aria-label="Undo">↶</button><button type="button" data-command="redo" aria-label="Redo">↷</button>
+      <select data-writing-theme aria-label="Paper color"><option value="ivory">Ivory paper</option><option value="lavender">Lavender paper</option><option value="sage">Sage paper</option></select>
+    </div>
+    <div class="editor-content-wrap">
+      <div class="editor-content" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Write your diary entry" data-editor-content data-placeholder="What would you like to remember about today?">{{ display_content }}</div>
+      {{ form.content }}
+    </div>
+    <div class="writing-stats"><span><strong data-word-count>0</strong> words</span><span><strong data-char-count>0</strong> characters</span><span><strong data-reading-time>1</strong> min read</span></div>
+
+    <details class="entry-details" {% if form.errors or form.mood.value or form.location.value or form.weather.value or form.tags_input.value %}open{% endif %}>
+      <summary>Details for this page <span>mood, place, tags & privacy</span></summary>
+      <div class="details-grid">
+        <div><label class="field-label" for="{{ form.category.id_for_label }}">Category</label>{{ form.category }}</div>
+        <div><label class="field-label" for="{{ form.mood.id_for_label }}">Mood</label>{{ form.mood }}{% for error in form.mood.errors %}<p class="field-error">{{ error }}</p>{% endfor %}<a class="small-link" href="{% url 'mood_new' %}">Add today's mood →</a></div>
+        <div><label class="field-label" for="{{ form.location.id_for_label }}">Location</label>{{ form.location }}</div>
+        <div><label class="field-label" for="{{ form.weather.id_for_label }}">Weather / little detail</label>{{ form.weather }}</div>
+        <div class="full-span"><label class="field-label" for="{{ form.tags_input.id_for_label }}">Tags</label>{{ form.tags_input }}<small class="field-help">Separate tags with commas.</small>{% for error in form.tags_input.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+        <div class="full-span"><label class="field-label" for="{{ form.attachment.id_for_label }}">Attach a file</label>{{ form.attachment }}<small class="field-help">PDF, text, Word, or image · up to 10 MB.</small>{% for error in form.attachment.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+        <div class="full-span"><label class="field-label" for="{{ form.locked_until.id_for_label }}">Time capsule · keep sealed until</label>{{ form.locked_until }}<small class="field-help">Leave blank to keep this entry available right away.</small></div>
+        <div class="editor-checks">{{ form.is_favorite }}<label for="{{ form.is_favorite.id_for_label }}">Keep in favorites</label>{{ form.is_archived }}<label for="{{ form.is_archived.id_for_label }}">Archive this entry</label>{{ form.is_private }}<label for="{{ form.is_private.id_for_label }}">Private to your account</label></div>
+      </div>
+    </details>
+
+    <div class="editor-footer"><span>🌿 <span data-save-hint>Your writing stays private to your account.</span></span><div><a class="button button-soft" href="{% if entry %}{% url 'entry_detail' entry.pk %}{% else %}{% url 'diary_list' %}{% endif %}">Cancel</a><button type="submit" class="button button-primary">Save entry <span>↗</span></button></div></div>
+    {% for error in form.content.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+  </form>
+</section>
+{% endblock %}

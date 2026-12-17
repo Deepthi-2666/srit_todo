@@ -1,0 +1,7 @@
+{% extends "diary/base.html" %}
+{% block title %}{% if mood %}Edit mood{% else %}Mood check-in{% endif %}{% endblock %}
+{% block breadcrumb %}Mood journal{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">A PRIVATE MOMENT WITH YOURSELF</p><h1>{% if mood %}Update your check-in{% else %}How are you feeling?{% endif %}</h1><p class="subheading">Choose what feels closest, or simply choose what feels right today.</p></div></section>
+<section class="surface-card form-card narrow-card"><form method="post" class="stack-form">{% csrf_token %}{% for field in form %}<div class="form-field"><label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>{% endfor %}<p class="gentle-copy">Feelings are not diagnoses. This space is here for reflection, not judgment.</p><div class="form-actions"><a class="button button-soft" href="{% url 'mood_tracker' %}">Cancel</a><button class="button button-primary" type="submit">Save check-in</button></div></form></section>
+{% endblock %}

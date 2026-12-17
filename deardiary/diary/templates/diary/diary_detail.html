@@ -1,0 +1,17 @@
+{% extends "diary/base.html" %}
+{% block title %}{{ entry.title }}{% endblock %}
+{% block breadcrumb %}A diary page{% endblock %}
+{% block content %}
+<article class="detail-page">
+  <div class="detail-actions"><a class="back-link" href="{% url 'diary_list' %}">← All pages</a><div>
+    {% if not locked %}<a class="button button-soft" href="{% url 'entry_edit' entry.pk %}">Edit page</a>{% endif %}
+    <form method="post" action="{% url 'entry_toggle' entry.pk %}" class="inline-form" data-fetch-toggle>{% csrf_token %}<input type="hidden" name="field" value="is_favorite"><button class="button button-soft" type="submit">{% if entry.is_favorite %}♡ Saved{% else %}♡ Favorite{% endif %}</button></form>
+    <a class="button button-danger-soft" href="{% url 'entry_delete' entry.pk %}">Delete</a>
+  </div></div>
+  <header class="detail-header"><p class="eyebrow">{{ entry.get_category_display }} · {{ entry.entry_date|date:"l, F j, Y" }}</p><h1>{{ entry.title }}</h1><div class="detail-meta">{% if entry.mood %}<span>{{ entry.mood.get_feeling_display }}</span>{% endif %}{% if entry.location %}<span>⌖ {{ entry.location }}</span>{% endif %}{% if entry.weather %}<span>{{ entry.weather }}</span>{% endif %}{% if entry.is_private %}<span>🔒 Only you can see this</span>{% endif %}</div></header>
+  {% if locked %}<div class="sealed-card"><span>✧</span><h2>A page for another day</h2><p>This time capsule will open on {{ entry.locked_until|date:"F j, Y · g:i A" }}.</p></div>
+  {% else %}<div class="detail-paper"><div class="entry-content">{{ safe_content }}</div>{% if entry.attachment %}<a class="attachment-link" href="{% url 'protected_media' kind='entry' pk=entry.pk %}">↗ Open attached file</a>{% endif %}{% endif %}
+  {% if entry.tags %}<div class="tag-list detail-tags">{% for tag in entry.tags %}<span>#{{ tag }}</span>{% endfor %}</div>{% endif %}
+  {% if memories %}<section class="attached-memories"><h2>Memories from this page</h2><div class="memory-strip">{% for memory in memories %}<figure><img src="{% url 'protected_media' kind='memory' pk=memory.pk %}" alt="{{ memory.caption }}" loading="lazy"><figcaption>{{ memory.caption }}</figcaption></figure>{% endfor %}</div></section>{% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "diary/base.html" %}
+{% block title %}Unlock private corner{% endblock %}
+{% block breadcrumb %}Private corner{% endblock %}
+{% block content %}
+<section class="private-unlock surface-card"><span class="lock-flower" aria-hidden="true">⌑</span><p class="eyebrow">A LITTLE EXTRA PRIVACY</p><h1>Your private corner</h1><p class="subheading">Enter your PIN to open entries you've marked private. This unlock lasts ten minutes.</p>
+  <form method="post" class="stack-form pin-form">{% csrf_token %}<label class="field-label" for="private-pin">Private PIN</label><input class="form-control pin-input" id="private-pin" type="password" name="pin" inputmode="numeric" minlength="6" maxlength="12" autocomplete="current-password" required autofocus><button class="button button-primary" type="submit">Unlock private pages</button></form>
+  <a class="text-link" href="{% url 'settings' %}">Forgot your PIN? Manage it in settings.</a>
+</section>
+{% endblock %}

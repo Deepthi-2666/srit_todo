@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#302942">
+    <meta name="description" content="Dreamscape Studio — a dreamy video editing studio for your favorite moments.">
+    <title>Dreamscape Studio — Turn your moments into magic</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="#" data-view="dashboard" aria-label="Dreamscape Studio home">
+                <span class="brand-mark" aria-hidden="true">✦</span>
+                <span class="brand-copy">dreamscape<span>studio</span></span>
+            </a>
+            <p class="nav-label">STUDIO</p>
+            <nav class="main-nav" aria-label="Studio navigation">
+                <button class="nav-item active" type="button" data-view="dashboard"><span>⌂</span> Dashboard</button>
+                <button class="nav-item" type="button" data-view="projects"><span>▧</span> My projects <b id="project-count">0</b></button>
+                <button class="nav-item" type="button" data-view="videos"><span>▷</span> My videos</button>
+                <button class="nav-item" type="button" data-view="templates"><span>▦</span> Templates</button>
+                <button class="nav-item" type="button" data-view="favorites"><span>☆</span> Favourite effects</button>
+                <button class="nav-item" type="button" data-view="history"><span>◷</span> Editing history</button>
+            </nav>
+            <div class="sidebar-note">
+                <span class="note-stars" aria-hidden="true">✧</span>
+                <p>Make something that feels like you.</p>
+                <span>There’s magic in the little moments.</span>
+            </div>
+            <div class="sidebar-footer">
+                <button class="sidebar-theme" type="button" id="theme-toggle" aria-label="Switch to dark theme"><span id="theme-icon">☾</span> <span id="theme-label">Dark room</span></button>
+                <span class="user-avatar">DS</span>
+                <span class="user-name">Your studio</span>
+            </div>
+        </aside>
+
+        <main class="main-area">
+            <header class="topbar">
+                <button class="icon-button mobile-menu" type="button" id="mobile-menu" aria-label="Open navigation">☰</button>
+                <div class="crumb"><span>Workspace</span><span class="slash">/</span><strong id="view-title">Dashboard</strong></div>
+                <div class="top-actions">
+                    <span class="autosave-status" id="autosave-status"><i></i> All changes saved</span>
+                    <button class="icon-button top-theme" type="button" id="top-theme-toggle" aria-label="Switch to dark theme">☾</button>
+                    <button class="button button-primary top-new-project" type="button" data-create-project><span>＋</span> New project</button>
+                </div>
+            </header>
+
+            <section class="view dashboard-view" id="dashboard-view">
+                <div class="welcome-banner">
+                    <div class="welcome-copy">
+                        <span class="eyebrow">YOUR CREATIVE CORNER</span>
+                        <h1>Make a little <em>movie magic.</em></h1>
+                        <p>Shape your favorite moments into something unforgettable.</p>
+                        <div class="welcome-actions">
+                            <button class="button button-light" type="button" data-create-project><span>＋</span> Create new project</button>
+                            <button class="button button-glass" type="button" id="quick-import">Import a video <span>↗</span></button>
+                        </div>
+                    </div>
+                    <div class="banner-art" aria-hidden="true">
+                        <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
+                        <span class="art-moon">☾</span><span class="art-star star-one">✦</span>
+                        <span class="art-star star-two">✧</span><span class="art-star star-three">·</span>
+                        <span class="art-ribbon"></span>
+                    </div>
+                    <span class="banner-footnote">TURN YOUR MOMENTS INTO MAGIC <b>✧</b></span>
+                </div>
+
+                <div class="section-heading">
+                    <div><span class="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Recent projects</h2></div>
+                    <button class="text-button" type="button" data-view="projects">View all <span>→</span></button>
+                </div>
+                <div class="project-grid" id="recent-projects"></div>
+                <div class="dashboard-lower-grid">
+                    <section class="surface-panel">
+                        <div class="section-heading compact-heading">
+                            <div><span class="eyebrow">A LITTLE INSPIRATION</span><h2>Saved templates</h2></div>
+                            <button class="text-button" type="button" data-view="templates">Explore <span>→</span></button>
+                        </div>
+                        <div class="template-strip" id="dashboard-templates"></div>
+                    </section>
+                    <section class="surface-panel quick-tips">
+                        <span class="tip-icon">✧</span>
+                        <span class="eyebrow">TODAY’S CREATIVE NUDGE</span>
+                        <p>“A good film is when the price of the dinner, the theatre admission and the babysitter were worth it.”</p>
+                        <span class="tip-author">— Alfred Hitchcock</span>
+                    </section>
+                </div>
+            </section>
+
+            <section class="view editor-view" id="editor-view" hidden>
+                <div class="editor-heading">
+                    <div class="editor-project-title">
+                        <button class="icon-button back-button" type="button" data-view="dashboard" aria-label="Back to dashboard">←</button>
+                        <div><span class="eyebrow">EDITING IN THE MOMENT</span><h1 id="editor-project-name">Untitled Dream</h1></div>
+                        <button class="icon-button rename-button" type="button" id="rename-project" aria-label="Rename project" title="Rename project">✎</button>
+                    </div>
+                    <div class="editor-actions">
+                        <button class="icon-button undo-button" type="button" id="undo-button" aria-label="Undo" title="Undo (Ctrl+Z)">↶</button>
+                        <button class="icon-button undo-button" type="button" id="redo-button" aria-label="Redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+                        <button class="button button-secondary" type="button" id="save-project">Save project</button>
+                        <button class="button button-primary export-button" type="button" id="open-export"><span>↥</span> Export video</button>
+                    </div>
+                </div>
+
+                <div class="editor-layout">
+                    <aside class="tool-rail" aria-label="Editing tools">
+                        <button class="tool-button active" type="button" data-tool="trim"><span>✂</span><small>Trim</small></button>
+                        <button class="tool-button" type="button" data-tool="transitions"><span>◈</span><small>Transitions</small></button>
+                        <button class="tool-button" type="button" data-tool="effects"><span>✧</span><small>Effects</small></button>
+                        <button class="tool-button" type="button" data-tool="filters"><span>◐</span><small>Filters</small></button>
+                        <button class="tool-button" type="button" data-tool="text"><span> T </span><small>Text</small></button>
+                        <button class="tool-button" type="button" data-tool="audio"><span>♫</span><small>Audio</small></button>
+                        <button class="tool-button" type="button" data-tool="overlays"><span>▧</span><small>Overlays</small></button>
+                        <button class="tool-button" type="button" data-tool="color"><span>◉</span><small>Colour</small></button>
+                        <button class="tool-button" type="button" data-tool="speed"><span>⌁</span><small>Speed</small></button>
+                    </aside>
+
+                    <section class="preview-column" aria-label="Video preview and timeline">
+                        <div class="preview-toolbar">
+                            <div class="preview-mode"><span class="live-indicator"></span><span>PREVIEW</span><span class="preview-separator">·</span><span id="preview-resolution">1080p</span></div>
+                            <div class="preview-actions">
+                                <button class="subtle-button" type="button" id="before-after">Before / after</button>
+                                <button class="icon-button" type="button" id="fullscreen-preview" aria-label="Fullscreen preview" title="Fullscreen preview">⛶</button>
+                            </div>
+                        </div>
+                        <div class="preview-stage" id="preview-stage">
+                            <canvas id="preview-canvas" aria-label="Edited video preview"></canvas>
+                            <video id="source-video" playsinline preload="metadata" tabindex="-1"></video>
+                            <audio id="music-audio" preload="metadata"></audio>
+                            <div class="preview-empty" id="preview-empty">
+                                <span class="empty-play">▷</span>
+                                <strong>Your next favorite film starts here</strong>
+                                <span>Import a video to begin shaping the moment.</span>
+                                <button class="button button-light" type="button" id="empty-import">Choose video</button>
+                            </div>
+                            <div class="preview-overlay-top"><span id="preview-project-label">DREAMSCAPE STUDIO</span><span class="record-dot"></span></div>
+                        </div>
+                        <div class="player-controls">
+                            <div class="player-buttons">
+                                <button class="player-button" id="play-button" type="button" aria-label="Play video" title="Play / pause (Space)">▶</button>
+                                <button class="player-button small-player-button" id="mute-button" type="button" aria-label="Mute video">♫</button>
+                                <label class="volume-control"><span class="sr-only">Video volume</span><input id="video-volume" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+                            </div>
+                            <div class="playback-time"><span id="current-time">00:00</span><span class="time-divider">/</span><span id="duration-time">00:00</span></div>
+                            <div class="player-right-controls">
+                                <span class="playback-speed-label" id="playback-speed-label">1.0×</span>
+                                <button class="player-button" type="button" id="player-fullscreen" aria-label="Fullscreen video">⛶</button>
+                            </div>
+                        </div>
+                        <div class="seek-row">
+                            <input id="seek-slider" type="range" min="0" max="100" step="0.01" value="0" aria-label="Playback position">
+                        </div>
+
+                        <div class="timeline-header">
+                            <div><span class="eyebrow">YOUR STORY, FRAME BY FRAME</span><h2>Timeline</h2></div>
+                            <div class="timeline-tools">
+                                <button class="subtle-button" id="split-clip" type="button" title="Split at playhead">✂ Split</button>
+                                <button class="icon-button timeline-zoom" type="button" id="zoom-out" aria-label="Zoom out timeline">−</button>
+                                <span id="zoom-label">100%</span>
+                                <button class="icon-button timeline-zoom" type="button" id="zoom-in" aria-label="Zoom in timeline">＋</button>
+                            </div>
+                        </div>
+                        <div class="timeline-scroll" id="timeline-scroll">
+                            <div class="timeline-ruler" id="timeline-ruler"></div>
+                            <div class="track-row video-track">
+                                <span class="track-label"><b>▰</b> Video</span>
+                                <div class="track-lane" data-track="video"><div class="clip-lane" id="video-clip-lane"></div><button class="playhead" type="button" id="playhead" aria-label="Timeline playhead"></button></div>
+                            </div>
+                            <div class="track-row audio-track">
+                                <span class="track-label"><b>♫</b> Audio</span>
+                                <div class="track-lane"><div class="audio-clip" id="audio-clip"><span id="audio-clip-label">Add a song to set the mood</span></div></div>
+                            </div>
+                            <div class="track-row text-track">
+                                <span class="track-label"><b>T</b> Text</span>
+                                <div class="track-lane"><div class="text-clip" id="text-clip"><span id="text-clip-label">Your title appears here</span></div></div>
+                            </div>
+                        </div>
+                        <div class="timeline-footer">
+                            <label class="timeline-slider-label">Scrub <input id="timeline-scrub" type="range" min="0" max="100" step="0.01" value="0" aria-label="Scrub timeline"></label>
+                            <button class="text-button import-media" type="button" id="add-media">＋ Add media</button>
+                        </div>
+                    </section>
+
+                    <aside class="inspector-panel">
+                        <div class="inspector-heading"><div><span class="eyebrow">MAKE IT YOURS</span><h2 id="inspector-title">Trim & split</h2></div><button class="icon-button inspector-close" type="button" id="inspector-close" aria-label="Close tools">×</button></div>
+                        <div class="tool-panel-content" id="tool-panel-content"></div>
+                    </aside>
+                </div>
+                <div class="editor-bottom-hint"><span>⌘/Ctrl + Z</span> undo <span>Space</span> play / pause <span>N</span> new project</div>
+            </section>
+
+            <section class="view library-view" id="library-view" hidden>
+                <div class="library-heading">
+                    <div><span class="eyebrow" id="library-eyebrow">YOUR CREATIVE ARCHIVE</span><h1 id="library-title">My projects</h1><p id="library-description">All your ideas, right where you left them.</p></div>
+                    <button class="button button-primary" type="button" data-create-project><span>＋</span> New project</button>
+                </div>
+                <div class="project-grid library-grid" id="library-content"></div>
+            </section>
+
+            <footer class="main-footer"><span>Dreamscape Studio</span><i>✧</i> Turn your moments into magic</footer>
+        </main>
+    </div>
+
+    <input id="video-file-input" type="file" accept="video/mp4,video/webm,video/quicktime,video/ogg,.mp4,.webm,.mov,.ogv" hidden>
+    <input id="audio-file-input" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" hidden>
+    <input id="image-file-input" type="file" accept="image/*" hidden>
+
+    <dialog class="modal" id="project-modal" aria-labelledby="project-modal-title">
+        <form class="modal-form" id="project-form">
+            <button class="modal-close" type="button" data-close-dialog="project-modal" aria-label="Close">×</button>
+            <span class="modal-sparkle">✧</span>
+            <span class="eyebrow">A NEW STORY BEGINS</span>
+            <h2 id="project-modal-title">Name your project</h2>
+            <p>Give this little idea a name. You can change it anytime.</p>
+            <label class="field-label" for="project-name-input">Project name</label>
+            <input id="project-name-input" maxlength="60" placeholder="A summer afternoon..." required>
+            <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog="project-modal">Not yet</button><button class="button button-primary" type="submit">Create project <span>→</span></button></div>
+        </form>
+    </dialog>
+
+    <dialog class="modal export-modal" id="export-modal" aria-labelledby="export-modal-title">
+        <form class="modal-form" id="export-form">
+            <button class="modal-close" type="button" data-close-dialog="export-modal" aria-label="Close">×</button>
+            <span class="modal-sparkle">✦</span>
+            <span class="eyebrow">READY FOR ITS CLOSE-UP</span>
+            <h2 id="export-modal-title">Export your film</h2>
+            <p>Your edit will be rendered from the preview canvas in this browser.</p>
+            <div class="export-fields">
+                <label class="field-label">Resolution
+                    <select id="export-resolution"><option value="720">720p · HD</option><option value="1080" selected>1080p · Full HD</option><option value="2160">4K · Ultra HD</option></select>
+                </label>
+                <label class="field-label">Format
+                    <select id="export-format"></select>
+                </label>
+            </div>
+            <p class="export-support-note" id="export-support-note">Exports are processed locally. Keep this tab open while rendering.</p>
+            <div class="export-progress-wrap" id="export-progress-wrap" hidden><div class="export-progress-copy"><span id="export-progress-label">Preparing render…</span><span id="export-progress-percent">0%</span></div><div class="export-progress"><span id="export-progress-fill"></span></div></div>
+            <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog="export-modal" id="cancel-export">Cancel</button><button class="button button-primary" type="submit" id="start-export">Render video <span>↥</span></button></div>
+        </form>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <div class="sidebar-scrim" id="sidebar-scrim"></div>
+</body>
+</html>

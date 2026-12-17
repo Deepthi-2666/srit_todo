@@ -1,0 +1,25 @@
+{% extends "diary/base.html" %}
+{% block title %}Calendar{% endblock %}
+{% block breadcrumb %}Calendar{% endblock %}
+{% block content %}
+<section class="page-heading page-heading-inline"><div><p class="eyebrow">A GENTLE MAP OF YOUR DAYS</p><h1>Your calendar</h1><p class="subheading">Entries, moods, memories and dates — all in one quiet view.</p></div><a class="button button-primary" href="{% url 'entry_new' %}">＋ New entry</a></section>
+<section class="surface-card calendar-card">
+  <div class="calendar-toolbar"><a class="icon-button" href="?month={{ previous_month }}&category={{ selected_category }}" aria-label="Previous month">‹</a><h2>{{ month_title }}</h2><a class="icon-button" href="?month={{ next_month }}&category={{ selected_category }}" aria-label="Next month">›</a><form method="get" class="calendar-filter"><input type="hidden" name="month" value="{{ month_value }}"><label class="sr-only" for="calendar-category">Filter by category</label><select id="calendar-category" class="form-control compact-control" name="category" onchange="this.form.submit()"><option value="">All categories</option>{% for value,label in categories %}<option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></form></div>
+  <div class="calendar-grid calendar-weekdays" aria-hidden="true"><span>Monday</span><span>Tuesday</span><span>Wednesday</span><span>Thursday</span><span>Friday</span><span>Saturday</span><span>Sunday</span></div>
+  <div class="calendar-month-grid">
+    {% for week in weeks %}{% for day in week %}
+      <article class="calendar-day {% if not day.in_month %}outside-month{% endif %} {% if day.is_today %}is-today{% endif %}">
+        {% if day.in_month %}<header><span class="calendar-day-number">{{ day.date|date:"j" }}</span>{% if day.mood %}<span class="calendar-mood mood-{{ day.mood.feeling }}" title="{{ day.mood.get_feeling_display }}">●</span>{% endif %}</header>
+          <div class="calendar-day-items">
+            {% for entry in day.entries|slice:":2" %}<a class="calendar-item item-entry" href="{% url 'entry_detail' entry.pk %}"><span>✎</span>{{ entry.title|truncatechars:20 }}</a>{% endfor %}
+            {% for event in day.events|slice:":1" %}<a class="calendar-item item-event" href="{% url 'module_list' module='important-dates' %}"><span>✧</span>{{ event.title|truncatechars:20 }}</a>{% endfor %}
+            {% for memory in day.memories|slice:":1" %}<a class="calendar-item item-memory" href="{% url 'memory_list' %}?q={{ memory.caption|urlencode }}"><span>▧</span>{{ memory.caption|truncatechars:20 }}</a>{% endfor %}
+          </div>
+          <a class="calendar-add" href="{% url 'entry_new' %}?date={{ day.date|date:'Y-m-d' }}" aria-label="Write an entry for {{ day.date|date:'F j' }}">＋</a>
+        {% endif %}
+      </article>
+    {% endfor %}{% endfor %}
+  </div>
+  <div class="calendar-legend"><span><i class="legend-entry"></i> Diary page</span><span><i class="legend-event"></i> Important date</span><span><i class="legend-memory"></i> Memory</span><span><i class="legend-mood"></i> Mood check-in</span></div>
+</section>
+{% endblock %}

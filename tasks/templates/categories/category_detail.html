@@ -1,0 +1,54 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ category.name }} tasks</title>
+    <link rel="stylesheet" href="{% static 'tasks/task_list.css' %}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">TASK CATEGORY</p>
+                <h1><span>{{ category.name }}</span></h1>
+                <p class="subtitle">{{ completed_count }} of {{ total_count }} task{{ total_count|pluralize }} completed.</p>
+            </div>
+            <a class="button button-secondary" href="{% url 'categories:list' %}">← All categories</a>
+        </header>
+
+        {% if tasks %}
+            <ul class="task-list">
+                {% for task in tasks %}
+                    <li class="task-item">
+                        <article class="task-card">
+                            <div class="task-main">
+                                <span class="task-marker" aria-hidden="true"></span>
+                                <div class="task-content">
+                                    <h2>{{ task.title }}</h2>
+                                    {% if task.name %}<p class="task-assignee">Assigned to {{ task.name }}</p>{% endif %}
+                                    {% if task.description %}<p class="task-description">{{ task.description }}</p>{% endif %}
+                                    <div class="task-meta">
+                                        <span class="badge status-{{ task.status }}">{{ task.get_status_display }}</span>
+                                        <span class="badge priority-{{ task.priority }}">{{ task.get_priority_display }} priority</span>
+                                        {% if task.due_date %}<span class="due-date">Due {{ task.due_date|date:"M j, Y" }}</span>{% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <a class="button button-secondary" href="{% url 'task_list' %}">Manage tasks</a>
+                        </article>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon" aria-hidden="true">✓</div>
+                <h3>No tasks in this category yet</h3>
+                <p>Add a task and choose {{ category.name }} as its category.</p>
+                <a class="button button-primary" href="{% url 'task_list' %}">Add a task</a>
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

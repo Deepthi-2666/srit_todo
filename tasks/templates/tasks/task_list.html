@@ -1,0 +1,240 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f3ff">
+    <title>My Tasks</title>
+    <link rel="stylesheet" href="{% static 'tasks/task_list.css' %}">
+    <script src="{% static 'tasks/task_list.js' %}" defer></script>
+</head>
+<body>
+    <main class="page-shell">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">YOUR PERSONAL WORKSPACE</p>
+                <h1>My <span>Tasks</span></h1>
+                <p class="subtitle">Make a plan. Take it one task at a time.</p>
+            </div>
+            <div class="task-count" aria-label="{{ tasks|length }} tasks">
+                <strong>{{ tasks|length }}</strong>
+                <span>tasks</span>
+            </div>
+        </header>
+        <nav class="category-nav" aria-label="Task categories">
+            <a class="button button-secondary" href="{% url 'categories:list' %}">Manage categories</a>
+            <a class="category-filter{% if not selected_category_id %} is-active{% endif %}" href="{% url 'task_list' %}">All tasks</a>
+            {% for category in categories %}
+                <a class="category-filter{% if selected_category_id == category.pk|stringformat:'s' %} is-active{% endif %}"
+                   href="{% url 'task_list' %}?category={{ category.pk }}">
+                    {{ category.name }} <span>{{ category.total_tasks }}</span>
+                </a>
+            {% endfor %}
+        </nav>
+
+        {% if messages %}
+            <div class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <p class="message message-{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="panel create-panel" aria-labelledby="create-heading">
+            <div class="section-heading">
+                <div class="heading-icon" aria-hidden="true">+</div>
+                <div>
+                    <h2 id="create-heading">Create a new task</h2>
+                    <p>Add the details now; you can update them later.</p>
+                </div>
+            </div>
+
+            {% if errors %}
+                <ul class="errors" role="alert">
+                    {% for error in errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <form method="post" class="form-grid" data-loading-label="Creating...">
+                {% csrf_token %}
+                <label class="field field-wide">
+                    <span>Task title <b aria-hidden="true">*</b></span>
+                    <input name="title" maxlength="200" required
+                           placeholder="For example, finish project proposal"
+                           value="{{ title_value }}">
+                </label>
+                <label class="field">
+                    <span>Name</span>
+                    <input name="name" maxlength="100" value="{{ name_value }}"
+                           placeholder="Person assigned (optional)">
+                </label>
+                <label class="field">
+                    <span>Due date</span>
+                    <input type="date" name="due_date" value="{{ due_date_value }}">
+                </label>
+                <label class="field field-wide">
+                    <span>Description</span>
+                    <textarea name="description" rows="3"
+                              placeholder="Add notes or details...">{{ description_value }}</textarea>
+                </label>
+                <label class="field">
+                    <span>Status</span>
+                    <select name="status">
+                        {% for value, label in status_choices %}
+                            <option value="{{ value }}"{% if selected_status == value %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Priority</span>
+                    <select name="priority">
+                        {% for value, label in priority_choices %}
+                            <option value="{{ value }}"{% if selected_priority == value %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Category</span>
+                    <select name="category">
+                        <option value="">Uncategorized</option>
+                        {% for category in categories %}
+                            <option value="{{ category.pk }}"{% if selected_category == category.pk|stringformat:"s" %} selected{% endif %}>{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <div class="form-actions">
+                    <button class="button button-primary" type="submit">
+                        <span class="button-icon" aria-hidden="true">+</span>
+                        <span>Add task</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="tasks-section" aria-labelledby="tasks-heading">
+            <div class="tasks-heading">
+                <div>
+                    <p class="eyebrow">STAY ON TRACK</p>
+                    <h2 id="tasks-heading">Your task list</h2>
+                </div>
+            </div>
+
+            {% if tasks %}
+                <ul class="task-list">
+                    {% for task in tasks %}
+                        <li class="task-item">
+                            <article class="task-card">
+                                <div class="task-main">
+                                    <span class="task-marker" aria-hidden="true"></span>
+                                    <div class="task-content">
+                                        <h3>{{ task.title }}</h3>
+                                        {% if task.name %}
+                                            <p class="task-assignee">Assigned to {{ task.name }}</p>
+                                        {% endif %}
+                                        {% if task.description %}
+                                            <p class="task-description">{{ task.description }}</p>
+                                        {% endif %}
+                                        <div class="task-meta">
+                                            <span class="badge status-{{ task.status }}">{{ task.get_status_display }}</span>
+                                            <span class="badge priority-{{ task.priority }}">{{ task.get_priority_display }} priority</span>
+                                            {% if task.due_date %}
+                                                <span class="due-date">Due {{ task.due_date|date:"M j, Y" }}</span>
+                                            {% endif %}
+                                            {% if task.category %}
+                                                <a class="badge category-badge" href="{% url 'categories:detail' task.category.pk %}">{{ task.category.name }}</a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="task-actions">
+                                    <button class="button button-secondary edit-toggle"
+                                            type="button"
+                                            aria-expanded="false"
+                                            aria-controls="edit-task-{{ task.pk }}">
+                                        Edit
+                                    </button>
+                                    <form method="post"
+                                          action="{% url 'task_detail' task.pk %}"
+                                          data-loading-label="Deleting..."
+                                          data-confirm="Delete “{{ task.title }}”? This cannot be undone.">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="_method" value="DELETE">
+                                        <button class="button button-danger" type="submit">Delete</button>
+                                    </form>
+                                </div>
+                            </article>
+
+                            <form method="post"
+                                  action="{% url 'task_detail' task.pk %}"
+                                  class="edit-form"
+                                  id="edit-task-{{ task.pk }}"
+                                  data-loading-label="Saving..."
+                                  hidden>
+                                {% csrf_token %}
+                                <input type="hidden" name="_method" value="PUT">
+                                <div class="form-grid">
+                                    <label class="field field-wide">
+                                        <span>Task title</span>
+                                        <input name="title" maxlength="200" required value="{{ task.title }}">
+                                    </label>
+                                    <label class="field">
+                                        <span>Name</span>
+                                        <input name="name" maxlength="100" value="{{ task.name }}">
+                                    </label>
+                                    <label class="field">
+                                        <span>Due date</span>
+                                        <input type="date" name="due_date" value="{{ task.due_date|date:'Y-m-d' }}">
+                                    </label>
+                                    <label class="field field-wide">
+                                        <span>Description</span>
+                                        <textarea name="description" rows="3">{{ task.description }}</textarea>
+                                    </label>
+                                    <label class="field">
+                                        <span>Status</span>
+                                        <select name="status">
+                                            {% for value, label in status_choices %}
+                                                <option value="{{ value }}"{% if task.status == value %} selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </label>
+                                    <label class="field">
+                                        <span>Priority</span>
+                                        <select name="priority">
+                                            {% for value, label in priority_choices %}
+                                                <option value="{{ value }}"{% if task.priority == value %} selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </label>
+                                    <label class="field">
+                                        <span>Category</span>
+                                        <select name="category">
+                                            <option value="">Uncategorized</option>
+                                            {% for category in categories %}
+                                                <option value="{{ category.pk }}"{% if task.category_id == category.pk %} selected{% endif %}>{{ category.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </label>
+                                </div>
+                                <div class="form-actions">
+                                    <button class="button button-primary" type="submit">Save changes</button>
+                                    <button class="button button-quiet cancel-edit" type="button">Cancel</button>
+                                </div>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon" aria-hidden="true">✓</div>
+                    <h3>Your list is clear</h3>
+                    <p>Create a task above and it will show up here.</p>
+                </div>
+            {% endif %}
+        </section>
+        <footer class="page-footer">Small steps add up. You’ve got this.</footer>
+    </main>
+</body>
+</html>

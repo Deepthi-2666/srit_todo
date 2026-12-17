@@ -1,0 +1,51 @@
+{% extends "diary/base.html" %}
+{% block title %}My diary{% endblock %}
+{% block breadcrumb %}My diary{% endblock %}
+{% block content %}
+<section class="page-heading page-heading-inline">
+  <div><p class="eyebrow">YOUR DAYS, IN YOUR WORDS</p><h1>My diary</h1><p class="subheading">A collection of moments, thoughts and little things worth keeping.</p></div>
+  <a class="button button-primary" href="{% url 'entry_new' %}">＋ Write an entry</a>
+</section>
+<section class="surface-card entries-panel">
+  <form method="get" class="filter-bar">
+    <label class="search-control"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ query }}" placeholder="Search title, words, mood, tags or date" aria-label="Search diary entries"></label>
+    <select name="when" class="form-control compact-control" aria-label="Filter by date">
+      <option value="">Any time</option><option value="today" {% if when == "today" %}selected{% endif %}>Today</option><option value="week" {% if when == "week" %}selected{% endif %}>This week</option><option value="month" {% if when == "month" %}selected{% endif %}>This month</option><option value="year" {% if when == "year" %}selected{% endif %}>This year</option>
+    </select>
+    <label class="filter-check"><input type="checkbox" name="favorite" value="1" {% if favorite %}checked{% endif %}> Favorites</label>
+    <label class="filter-check"><input type="checkbox" name="archived" value="1" {% if archived %}checked{% endif %}> Archived</label>
+    <button class="button button-soft" type="submit">Filter</button>
+  </form>
+
+  {% if page_obj.object_list %}
+    <form method="get" class="bulk-export-form" id="entry-bulk-select">
+      <div class="bulk-export-copy"><strong>Keep a copy of your words</strong><small>Choose entries below, or leave them unchecked to export all visible entries.</small></div>
+      <div class="bulk-export-buttons"><button class="button button-outline" formaction="{% url 'entry_export_json' %}" type="submit">Export JSON</button><button class="button button-outline" formaction="{% url 'entry_print' %}" type="submit">Print / Save PDF</button></div>
+    </form>
+    <div class="entry-list">
+      {% for entry in page_obj %}
+        <article class="entry-list-card">
+          <label class="entry-select" aria-label="Select {{ entry.title }}"><input type="checkbox" name="ids" value="{{ entry.pk }}" form="entry-bulk-select"></label>
+          <div class="entry-date-block"><strong>{{ entry.entry_date|date:"d" }}</strong><span>{{ entry.entry_date|date:"M Y" }}</span></div>
+          <div class="entry-list-main">
+            <div class="entry-card-meta"><span class="category-tag">{{ entry.get_category_display }}</span>{% if entry.mood %}<span class="mood-tag">{{ entry.mood.get_feeling_display }}</span>{% endif %}{% if entry.is_favorite %}<span class="favorite-tag">♡ Favorite</span>{% endif %}</div>
+            <h2><a href="{% url 'entry_detail' entry.pk %}">{{ entry.title }}</a></h2>
+            <p>{{ entry.content|striptags|default:"A quiet page, saved just for you."|truncatechars:180 }}</p>
+            {% if entry.tags %}<div class="tag-list">{% for tag in entry.tags %}<span>#{{ tag }}</span>{% endfor %}</div>{% endif %}
+          </div>
+          <div class="entry-card-actions"><a class="icon-link" href="{% url 'entry_edit' entry.pk %}" aria-label="Edit {{ entry.title }}" title="Edit">✎</a><a class="icon-link" href="{% url 'entry_detail' entry.pk %}" aria-label="Read {{ entry.title }}" title="Read">↗</a></div>
+        </article>
+      {% endfor %}
+    </div>
+    {% if page_obj.has_other_pages %}
+      <nav class="pagination-nav" aria-label="Diary pages">
+        {% if page_obj.has_previous %}<a class="button button-soft" href="?q={{ query|urlencode }}&when={{ when }}&page={{ page_obj.previous_page_number }}">← Newer</a>{% else %}<span></span>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="button button-soft" href="?q={{ query|urlencode }}&when={{ when }}&page={{ page_obj.next_page_number }}">Older →</a>{% else %}<span></span>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state"><span class="empty-flower">✿</span><h2>{% if query %}Nothing found just yet{% else %}Your first page is waiting{% endif %}</h2><p>{% if query %}Try another word, date, or filter.{% else %}Start with a small moment from today. It doesn't need to be perfect.{% endif %}</p>{% if not query %}<a class="button button-primary" href="{% url 'entry_new' %}">Write your first entry</a>{% endif %}</div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "diary/base.html" %}
+{% block title %}{% if memory %}Edit memory{% else %}Add a memory{% endif %}{% endblock %}
+{% block breadcrumb %}Memory vault{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">A MOMENT WORTH KEEPING</p><h1>{% if memory %}Edit memory{% else %}Add to your vault{% endif %}</h1><p class="subheading">Photos are stored privately and served only to your signed-in account.</p></div></section>
+<section class="surface-card form-card">
+  {% if memory and memory.image %}<img class="form-image-preview" src="{% url 'protected_media' kind='memory' pk=memory.pk %}" alt="{{ memory.caption }}">{% endif %}
+  <form method="post" enctype="multipart/form-data" class="stack-form">{% csrf_token %}{{ form.non_field_errors }}
+    {% for field in form %}<div class="form-field"><label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>{% endfor %}
+    <div class="form-actions"><a class="button button-soft" href="{% url 'memory_list' %}">Cancel</a><button class="button button-primary" type="submit">Save memory</button></div>
+  </form>
+</section>
+{% endblock %}

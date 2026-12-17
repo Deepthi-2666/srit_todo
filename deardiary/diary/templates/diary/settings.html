@@ -1,0 +1,26 @@
+{% extends "diary/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block breadcrumb %}Settings{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">MAKE THIS SPACE YOURS</p><h1>Your settings</h1><p class="subheading">Personal details, privacy and your backups.</p></div></section>
+<div class="settings-grid">
+  <section class="surface-card settings-card"><p class="eyebrow">YOUR PROFILE</p><h2>A little about you</h2><form method="post" enctype="multipart/form-data" class="stack-form">{% csrf_token %}<input type="hidden" name="form_kind" value="profile">
+    {% for field in form %}<div class="form-field"><label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>{% endfor %}
+    <div class="form-actions"><button class="button button-primary" type="submit">Save profile</button></div>
+  </form><div class="account-security"><a href="{% url 'password_change' %}">Change account password →</a></div></section>
+  <section class="surface-card settings-card"><p class="eyebrow">PRIVATE CORNER</p><h2>{% if pin_enabled %}Change your private PIN{% else %}Add an extra lock{% endif %}</h2><p class="gentle-copy">Your diary is already protected by your account. A PIN adds a short, ten-minute lock to entries you mark private.</p>
+    <form method="post" action="{% url 'private_pin_settings' %}" class="stack-form">{% csrf_token %}
+      {% if pin_enabled %}<label class="field-label" for="current-pin">Current PIN</label><input id="current-pin" class="form-control" type="password" name="current_pin" minlength="6" maxlength="12" inputmode="numeric" autocomplete="current-password" required>{% endif %}
+      <label class="field-label" for="new-pin">New PIN</label><input id="new-pin" class="form-control" type="password" name="new_pin" minlength="6" maxlength="12" inputmode="numeric" autocomplete="new-password" placeholder="6–12 digits">
+      <label class="field-label" for="confirm-pin">Confirm new PIN</label><input id="confirm-pin" class="form-control" type="password" name="confirm_pin" maxlength="12" inputmode="numeric" autocomplete="new-password">
+      {% if pin_enabled %}<label class="checkbox-field"><input type="checkbox" name="remove_pin"><span>Remove my private PIN</span></label>{% endif %}
+      <div class="form-actions"><button class="button button-primary" type="submit">{% if pin_enabled %}Update PIN{% else %}Set private PIN{% endif %}</button></div>
+    </form>
+  </section>
+  <section class="surface-card settings-card"><p class="eyebrow">BACKUP & RESTORE</p><h2>Keep a copy of your story</h2><p class="gentle-copy">Download a JSON backup of your writing and organizer data. Uploaded photos and audio are not embedded in the backup.</p>
+    <a class="button button-outline" href="{% url 'backup_export' %}">↓ Download my backup</a>
+    <div class="backup-divider"></div><a class="button button-soft" href="{% url 'backup_restore' %}">Restore from a backup →</a>
+  </section>
+  <section class="surface-card settings-card"><p class="eyebrow">YOUR DATA</p><h2>Private by design</h2><ul class="privacy-list"><li>Only signed-in users can access diary pages.</li><li>Every record is filtered to its owner on the server.</li><li>Images and audio are served through authenticated routes.</li><li>Passwords are hashed by Django's authentication system.</li></ul></section>
+</div>
+{% endblock %}

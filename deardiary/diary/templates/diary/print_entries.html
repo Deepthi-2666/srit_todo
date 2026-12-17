@@ -1,0 +1,6 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DearDiary · Print entries</title><link rel="stylesheet" href="{% static 'css/style.css' %}"></head>
+<body class="print-page"><header class="print-header"><div><p class="eyebrow">YOUR WORDS, KEPT</p><h1>DearDiary</h1><p>Printed {{ printed_at|date:"F j, Y · g:i A" }}</p></div><button class="button button-primary no-print" type="button" onclick="window.print()">Print / Save as PDF</button></header>
+{% for entry in entries %}<article class="print-entry"><small>{{ entry.entry_date|date:"l, F j, Y" }} · {{ entry.category }}</small><h2>{{ entry.title }}</h2><div>{{ entry.content }}</div></article>{% empty %}<p>No entries selected.</p>{% endfor %}
+</body></html>
